@@ -99,7 +99,7 @@ function pickVoice(){ try{ const v=speechSynthesis.getVoices(); voiceCount=v.len
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} setTimeout(pickVoice,800); setTimeout(pickVoice,3000); }
 /* Phrases enregistrées à l'avance (dossier audio/) : elles marchent même sur une tablette sans voix installée. */
 let voixMap={}, curAudio=null;
-try{ fetch("audio/voix.json?v=20261113g").then(r=>r.ok?r.json():{}).then(j=>{voixMap=j||{};}).catch(()=>{}); }catch(e){}
+try{ fetch("audio/voix.json?v=20261127a").then(r=>r.ok?r.json():{}).then(j=>{voixMap=j||{};}).catch(()=>{}); }catch(e){}
 function say(t,force){
   if((!voice&&!force)||!t) return;
   const k=voixMap[t];
@@ -245,17 +245,23 @@ function render(){
   }
   if(s.view==="emo2"){
     const [,e,l]=emoById(s.emo);
-    app.innerHTML=`<div class="wrap kid">${nav()}${q("C'est à cause de quoi ?","Tu peux passer cette question.",emoImg(s.emo,"qhead"))}
+    const pret=!!s.prenom.trim()&&s.parler!==null;
+    app.innerHTML=`<div class="wrap kid">${nav()}${q("Écris ton prénom","Puis dis-nous si tu veux en parler à un adulte.",emoImg(s.emo,"qhead"))}
+      <div class="idea prenom-obl"><label for="prenom">✏️ Ton prénom <span class="obl">(obligatoire)</span></label><small>Seuls les animateurs le verront. Un grand peut l'écrire pour toi.</small>
+        <input id="prenom" maxlength="40" autocomplete="off" value="${esc(s.prenom)}" style="font-size:1.3rem" required aria-required="true"></div>
+      <div class="idea"><span class="lab">🙋 Tu veux en parler à un adulte ? <span class="obl">(choisis)</span></span>
+        <div class="grid inten"><button class="big tag" data-parler="oui" aria-pressed="${s.parler===true}"><span class="badge" aria-hidden="true">✓</span><span class="pic" aria-hidden="true">🙋</span><span class="name">Oui</span></button>
+        <button class="big tag" data-parler="non" aria-pressed="${s.parler===false}"><span class="badge" aria-hidden="true">✓</span><span class="pic" aria-hidden="true">👍</span><span class="name">Non, ça va</span></button></div></div>
+      <div class="lab-causes">C'est à cause de quoi ? <span class="muted" style="font-weight:400">(tu peux passer)</span></div>
       <div class="grid tags">${CAUSES.map(([id,ic,lb])=>`<button class="big tag" data-cause="${id}" aria-pressed="${s.causes.includes(id)}"><span class="badge" aria-hidden="true">✓</span><span class="pic" aria-hidden="true">${ic}</span><span class="name">${lb}</span></button>`).join("")}</div>
       ${s.causes.includes("autre")?`<div class="idea"><label for="causeAutre">➕ C'est quoi ?</label><small>Un grand peut l'écrire pour toi.</small><input id="causeAutre" maxlength="120" value="${esc(s.causeAutre)}" style="font-size:1.2rem"></div>`:""}
-      <div class="idea"><span class="lab">🙋 Tu veux en parler à un animateur ?</span>
-        <div class="grid inten"><button class="big tag" data-parler="oui" aria-pressed="${s.parler===true}"><span class="badge" aria-hidden="true">✓</span><span class="pic" aria-hidden="true">🙋</span><span class="name">Oui</span></button>
-        <button class="big tag" data-parler="non" aria-pressed="${s.parler===false}"><span class="badge" aria-hidden="true">✓</span><span class="pic" aria-hidden="true">👍</span><span class="name">Non, ça va</span></button></div>
-        ${s.parler===true?`<label for="prenom" style="margin-top:8px">Ton prénom</label><small>Pour qu'un animateur vienne te voir. Seuls les animateurs le verront.</small><input id="prenom" maxlength="40" autocomplete="off" value="${esc(s.prenom)}" style="font-size:1.2rem">`:""}</div>
       <div class="idea"><label for="emoTexte">✏️ Tu veux dire autre chose ? <span class="muted" style="font-weight:400">(facultatif)</span></label><small>Un grand peut l'écrire pour toi.</small>
         <textarea id="emoTexte" maxlength="300" style="min-height:80px">${esc(s.emoTexte)}</textarea></div>
-      <div class="bar"><button class="back" data-go="emo">← Retour</button><button class="go" id="sendEmo">Envoyer 💌</button></div></div>`;
-    [["causeAutre","causeAutre"],["prenom","prenom"],["emoTexte","emoTexte"]].forEach(([id,k])=>{const el=$("#"+id); if(el) el.addEventListener("input",ev=>s[k]=ev.target.value);});
+      <div class="bar"><button class="back" data-go="emo">← Retour</button><button class="go" id="sendEmo" ${pret?"":"disabled"}>Envoyer 💌</button></div>
+      ${pret?"":`<p class="manque" id="manqueEmo">${!s.prenom.trim()&&s.parler===null?"Écris ton prénom et dis-nous si tu veux en parler.":!s.prenom.trim()?"Écris ton prénom pour envoyer.":"Dis-nous si tu veux en parler à un adulte."}</p>`}</div>`;
+    [["causeAutre","causeAutre"],["prenom","prenom"],["emoTexte","emoTexte"]].forEach(([id,k])=>{const el=$("#"+id); if(el) el.addEventListener("input",ev=>{ s[k]=ev.target.value;
+      if(k==="prenom"){ const ok=!!s.prenom.trim()&&s.parler!==null, b=$("#sendEmo"), m=$("#manqueEmo"); if(b) b.disabled=!ok;
+        if(m){ m.hidden=ok; m.textContent=!s.prenom.trim()&&s.parler===null?"Écris ton prénom et dis-nous si tu veux en parler.":!s.prenom.trim()?"Écris ton prénom pour envoyer.":"Dis-nous si tu veux en parler à un adulte."; } } });});
     return;
   }
   if(["carn1","carn2"].includes(s.view)){
@@ -339,7 +345,7 @@ function setupCanvas(){
   cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end); cv.addEventListener("pointerleave",end);
 }
 
-const SPEAK={carn1:"Pour le carnaval, quel animal veux-tu être ? Choisis ton costume parmi les animaux du monde.",carn2:"Pour le char, qu'est-ce que tu imagines ? Choisis un monde d'animaux pour le char du carnaval.",emo:"Comment tu te sens ? Touche l'émotion qui te ressemble.",emo2:"C'est à cause de quoi ? Et tu veux en parler à un animateur ?",accueil:"Bonjour ! Qui es-tu ? Enfants, ou familles ?",classe:"Tu es dans quelle classe ?",hub:"Qu'est-ce que tu veux faire ? Mes envies d'activités, mes émotions, j'améliore le centre, j'aimerais découvrir, ou je m'exprime.",
+const SPEAK={carn1:"Pour le carnaval, quel animal veux-tu être ? Choisis ton costume parmi les animaux du monde.",carn2:"Pour le char, qu'est-ce que tu imagines ? Choisis un monde d'animaux pour le char du carnaval.",emo:"Comment tu te sens ? Touche l'émotion qui te ressemble.",emo2:"Écris ton prénom. Puis dis-nous si tu veux en parler à un adulte.",accueil:"Bonjour ! Qui es-tu ? Enfants, ou familles ?",classe:"Tu es dans quelle classe ?",hub:"Qu'est-ce que tu veux faire ? Mes envies d'activités, mes émotions, j'améliore le centre, j'aimerais découvrir, ou je m'exprime.",
   moment:"C'est pour quel moment ?",choix:"Qu'est-ce que tu as envie de faire ? Choisis jusqu'à trois activités.",humeur:"Tu aimes venir au centre ?",
   ameliorer:"Qu'est-ce que tu changerais au centre ?",explorer:"Qu'est-ce que tu aimerais découvrir ?",libre:"Dis ou dessine ce que tu veux !",merci:"Bravo ! C'est bien arrivé chez les animateurs !"};
 function go(view){
@@ -376,9 +382,10 @@ function sendEnvies(){
   save("envies",{classe:s.classe,cycle:cycleOf(s.classe),moment:s.moment,activites:s.choix.slice(),humeur:s.humeur||null,autre:s.choix.some(id=>id.endsWith(":autre"))?(s.autre||"").trim().slice(0,200):""},$("#send"));
 }
 function sendEmotion(){
+  if(!(s.prenom||"").trim()||s.parler===null){ say("Écris ton prénom et dis-nous si tu veux en parler.",true); render(); return; }
   const parler=s.parler===true;
   save("emotions",{classe:s.classe,cycle:cycleOf(s.classe),emotion:s.emo,intensite:s.intensite,causes:s.causes.slice(),
-    cause_autre:s.causes.includes("autre")?(s.causeAutre||"").trim().slice(0,120):"",parler,prenom:parler?(s.prenom||"").trim().slice(0,40):"",
+    cause_autre:s.causes.includes("autre")?(s.causeAutre||"").trim().slice(0,120):"",parler,prenom:(s.prenom||"").trim().slice(0,40),
     texte:(s.emoTexte||"").trim().slice(0,300)},$("#sendEmo"));
 }
 function startBreathing(){
@@ -676,8 +683,14 @@ function renderEmotions(){
   const cc={}; neg.forEach(e=>(e.causes||[]).forEach(c=>cc[c]=(cc[c]||0)+1));
   const causeRank=rankHtml(Object.entries(cc).sort((a,b)=>b[1]-a[1]),neg.length||1,id=>{const c=CAUSES.find(x=>x[0]===id)||["","•",id];return {e:c[1],l:c[2]};},"#FF8A80")||`<div class="empty">Pas encore de cause indiquée pour les émotions difficiles.</div>`;
   const table=`<div class="tbl"><table><thead><tr><th>Classe</th>${EMOS.map(([id,ic,lb])=>`<th title="${lb}" style="font-size:1.2rem">${ic}</th>`).join("")}<th>Total</th></tr></thead><tbody>${CLASSES.map(c=>{const r=EMOS.map(([id])=>list.filter(e=>e.classe===c.id&&e.emotion===id).length);const tot=r.reduce((a,b)=>a+b,0);return tot?`<tr><td><b>${c.id}</b></td>${r.map(x=>`<td>${x||"–"}</td>`).join("")}<td><b>${tot}</b></td></tr>`:""}).join("")||`<tr><td colspan="10" class="muted">Pas encore de réponse.</td></tr>`}</tbody></table></div>`;
+  const nommes=list.filter(e=>e.prenom);
+  const parEnfant=nommes.length?`<div class="enf-list">${nommes.slice(0,200).map(e=>{const [,ic,lb]=emoById(e.emotion);
+      return `<div class="enf-row"><span class="enf-ic" aria-hidden="true">${ic}</span><div class="enf-main"><b>${esc(e.prenom)}</b> <span class="muted">· ${esc(e.classe)}</span>
+        <div class="enf-sub">${esc(lb)}${e.intensite===2?" (beaucoup)":e.intensite===1?" (un peu)":""} · ${when(e.at)}</div></div>
+        <span class="enf-parler${e.parler&&!e.traite?" on":""}">${e.parler?(e.traite?"Vu ✓":"🙋 Veut parler"):"Ne veut pas parler"}</span></div>`}).join("")}</div>`
+    :`<div class="empty">Aucun prénom pour ces filtres (ils sont effacés au bout de 7 jours).</div>`;
   const words=list.filter(e=>e.texte||e.cause_autre);
-  const wordsHtml=words.length?`<div class="pcards">${words.slice(0,120).map(e=>{const [,ic,lb]=emoById(e.emotion);return `<article class="pcard"><div class="meta">${ic} ${esc(lb)} · <b>${esc(e.classe)}</b> · ${fdate(e.at)}</div>
+  const wordsHtml=words.length?`<div class="pcards">${words.slice(0,120).map(e=>{const [,ic,lb]=emoById(e.emotion);return `<article class="pcard"><div class="meta">${e.prenom?`<b style="color:var(--ink)">${esc(e.prenom)}</b> · `:""}${ic} ${esc(lb)} · <b>${esc(e.classe)}</b> · ${fdate(e.at)}</div>
       ${e.cause_autre?`<div class="meta">À cause de : ${esc(e.cause_autre)}</div>`:""}${e.texte?`<div class="txt">${esc(e.texte)}</div>`:""}
       <div class="foot">${adm.delp===e.id?`<span class="muted" style="font-size:.85rem;align-self:center">Effacer ?</span><button class="btn small danger" data-delok="${esc(e.id)}">Oui</button><button class="btn small" data-delno="1">Non</button>`:`<button class="btn small" data-delp="${esc(e.id)}">Effacer</button>`}</div></article>`}).join("")}</div>`:`<div class="empty">Pas encore de message.</div>`;
   const confirm=adm.confirm?`<div class="confirm"><span>Effacer définitivement les <b>${n}</b> réponses affichées ?</span><button class="btn danger" id="doDel">Oui, effacer</button><button class="btn" id="noDel">Annuler</button></div>`
@@ -692,6 +705,7 @@ function renderEmotions(){
       <div class="panel"><h3>Comment se sentent les enfants</h3>${bars}</div>
       <div class="panel"><h3>Ce qui provoque les émotions difficiles</h3><p class="muted" style="margin:0;font-size:.9rem">Tristesse, peur, colère, honte.</p>${causeRank}</div></div>
     <div class="panel"><h3>Par classe</h3>${table}</div>
+    <div class="panel"><h3>Par enfant</h3><p class="muted" style="margin:0 0 8px;font-size:.9rem">Les prénoms sont effacés automatiquement au bout de 7 jours.</p>${parEnfant}</div>
     <div class="panel"><h3>Ce qu'ils ont voulu dire</h3>${wordsHtml}</div>
     <div class="panel"><h3>Nouvelle période</h3><p class="muted" style="margin:0">Efface les réponses affichées avec les filtres ci-dessus.</p>${confirm}</div>`;
 }
@@ -923,7 +937,7 @@ document.addEventListener("click",e=>{
   if(d.emo){ s.emo=s.emo===d.emo?null:d.emo; s.intensite=null; if(s.emo) say(emoById(s.emo)[2]+". "+(emoById(s.emo)[4]||"")); render(); return; }
   if(d.int){ const v=+d.int; s.intensite=s.intensite===v?null:v; if(s.intensite) say(v===1?"Un peu":"Beaucoup"); render(); return; }
   if(d.cause){ const i=s.causes.indexOf(d.cause); if(i>=0) s.causes.splice(i,1); else { s.causes.push(d.cause); say((CAUSES.find(c=>c[0]===d.cause)||[])[2]||""); } render(); return; }
-  if(d.parler){ const v=d.parler==="oui"; s.parler=s.parler===v?null:v; if(s.parler!==null) say(v?"Oui. Écris ton prénom, ou demande à un grand.":"Non, ça va."); render(); if(s.parler===true) setTimeout(()=>$("#prenom")?.focus({preventScroll:false}),50); return; }
+  if(d.parler){ const v=d.parler==="oui"; s.parler=s.parler===v?null:v; if(s.parler!==null) say(v?"Oui, un adulte va venir te voir.":"Non, ça va."); render(); return; }
   if(t.id==="sendEmo"){ sendEmotion(); return; }
   if(t.id==="sendCarn"){ sendCarnaval(); return; }
   if(d.canimal){ s.cAnimal=s.cAnimal===d.canimal?null:d.canimal; if(s.cAnimal) say(animalById(s.cAnimal).l); render(); if(s.cAnimal==="autre") setTimeout(()=>$("#cAnimalAutre")?.focus(),50); return; }

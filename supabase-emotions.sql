@@ -1,8 +1,9 @@
 -- Espace émotions : à coller dans Supabase > SQL Editor > New query, puis « Run ».
 -- =====================================================================
 -- 9. Espace émotions des enfants
---    Le prénom n'est demandé que si l'enfant veut parler à un animateur ;
---    il est effacé quand l'animateur clique « C'est fait ».
+--    Le prénom est demandé à chaque enfant (obligatoire depuis 2026-11-27) ;
+--    il est effacé quand l'animateur clique « C'est fait », et au bout de 7 jours
+--    pour toutes les émotions (fonction nettoyage).
 -- =====================================================================
 create table if not exists public.emotions (
   id          uuid primary key default gen_random_uuid(),

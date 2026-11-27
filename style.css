@@ -452,3 +452,14 @@ header.top .logo h1 small{display:block;font-size:.55em;font-weight:700;opacity:
 .login .suivi-btn{background:#26415E;border-color:#26415E}
 .login .ou{display:flex;align-items:center;gap:10px;color:var(--muted,#667);font-size:.9em;margin:6px 0 0}
 .login .ou::before,.login .ou::after{content:"";flex:1;height:2px;background:#E2E6EE;border-radius:2px}
+.obl{font-weight:700;color:#C2410C;font-size:.85em}
+.prenom-obl{border:3px solid #FDBA74}
+.lab-causes{font-weight:800;font-size:1.15rem;margin:14px 2px 6px}
+.manque{text-align:center;font-weight:800;color:#C2410C;margin:8px 0 0;font-size:1.05rem}
+.enf-list{display:grid;gap:6px}
+.enf-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.enf-ic{font-size:1.5rem}
+.enf-main{flex:1;min-width:0}
+.enf-sub{font-size:.88rem;color:#5A6475}
+.enf-parler{font-size:.8rem;font-weight:700;color:#5A6475;background:#F1F3F7;border-radius:8px;padding:3px 8px;text-align:center}
+.enf-parler.on{background:#FFE4E0;color:#B42318}
