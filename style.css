@@ -473,3 +473,13 @@ header.top .logo h1 small{display:block;font-size:.55em;font-weight:700;opacity:
 @media (max-width:420px){.tetes .tag.animal .pic.icon{width:100px;height:92px}}
 .char-cont+.char-cont{margin-top:14px}
 .char-cont h4{margin:0 0 6px}
+/* Planète du char (2026-12-14) */
+.planete{position:relative;width:min(300px,86%);margin:4px auto 6px;aspect-ratio:1.35}
+.planete img{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%)}
+.pl-cont{position:absolute;background:#fff;border:3px solid #d9d2ff;border-radius:999px;padding:3px 10px;font-weight:800;font-size:.92rem;color:#3a2a8a;white-space:nowrap;box-shadow:0 3px 0 rgba(60,40,140,.15)}
+.pl-cont.moi{background:#7c5cff;border-color:#5b3df0;color:#fff;font-size:1.02rem}
+.pl-europe{top:0;left:50%;transform:translateX(-50%)}
+.pl-afrique{bottom:0;left:50%;transform:translateX(-50%)}
+.pl-amerique{top:44%;left:0}
+.pl-oceanie{top:44%;right:0}
+.choix-compte{text-align:center;font-weight:800;font-size:1.15rem;color:#3a2a8a;margin:4px 0 10px;background:rgba(255,255,255,.8);border-radius:14px;padding:6px 10px}
