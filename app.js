@@ -107,7 +107,7 @@ function pickVoice(){ try{ const v=speechSynthesis.getVoices(); voiceCount=v.len
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} setTimeout(pickVoice,800); setTimeout(pickVoice,3000); }
 /* Phrases enregistrées à l'avance (dossier audio/) : elles marchent même sur une tablette sans voix installée. */
 let voixMap={}, curAudio=null;
-try{ fetch("audio/voix.json?v=20261214a").then(r=>r.ok?r.json():{}).then(j=>{voixMap=j||{};}).catch(()=>{}); }catch(e){}
+try{ fetch("audio/voix.json?v=20261214b").then(r=>r.ok?r.json():{}).then(j=>{voixMap=j||{};}).catch(()=>{}); }catch(e){}
 function say(t,force){
   if((!voice&&!force)||!t) return;
   const k=voixMap[t];
@@ -283,7 +283,7 @@ function render(){
     }
     if(s.view==="carn2"){
       const t=teteDeClasse(s.classe)||TETES[0];
-      body=`${q("Quel animal pour la tête du char ?",`Ta classe fait le char de ${t.l}. Choisis l'animal qui sera la tête du char.`,"🎉")}
+      body=`${q("Quel animal pour la tête du char ?",`Ton groupe fait le char de ${t.l}. Choisis l'animal qui sera la tête du char.`,"🎉")}
         <div class="grid tags animaux tetes" data-continent="${t.id}">${t.a.map(([id,e,l])=>`<button class="big tag animal" data-cchar="tete-${id}" aria-pressed="${s.cChar.includes("tete-"+id)}"><span class="badge" aria-hidden="true">✓</span><span class="pic icon" aria-hidden="true"><img src="img/carn/tete-${id}.webp" alt=""></span><span class="name">${esc(l)}</span></button>`).join("")}</div>
         <div class="idea"><label for="cCharAutre">✏️ Raconte ton idée pour le char <span class="muted" style="font-weight:400">(facultatif)</span></label><small>Un grand peut l'écrire pour toi.</small>
           <textarea id="cCharAutre" maxlength="120" placeholder="Par exemple : un grand lion qui rugit" style="min-height:80px">${esc(s.cCharAutre)}</textarea></div>`;
