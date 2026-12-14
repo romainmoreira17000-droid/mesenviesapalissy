@@ -463,3 +463,13 @@ header.top .logo h1 small{display:block;font-size:.55em;font-weight:700;opacity:
 .enf-sub{font-size:.88rem;color:#5A6475}
 .enf-parler{font-size:.8rem;font-weight:700;color:#5A6475;background:#F1F3F7;border-radius:8px;padding:3px 8px;text-align:center}
 .enf-parler.on{background:#FFE4E0;color:#B42318}
+/* Tête du char (2026-12-14) : 3 ou 4 grandes cartes */
+.tetes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tetes .tag.animal{min-height:170px}
+.tetes .tag.animal .pic.icon{width:120px;height:110px}
+.tetes .tag.animal .name{font-size:1.25rem}
+.tetes[data-continent="afrique"] .tag.animal:last-child:nth-child(odd),.tetes[data-continent="oceanie"] .tag.animal:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:700px){.tetes[data-continent="afrique"],.tetes[data-continent="oceanie"]{grid-template-columns:repeat(3,minmax(0,1fr))}.tetes[data-continent="afrique"] .tag.animal:last-child,.tetes[data-continent="oceanie"] .tag.animal:last-child{grid-column:auto}.tetes[data-continent="amerique"],.tetes[data-continent="europe"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:420px){.tetes .tag.animal .pic.icon{width:100px;height:92px}}
+.char-cont+.char-cont{margin-top:14px}
+.char-cont h4{margin:0 0 6px}
