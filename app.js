@@ -107,7 +107,7 @@ function pickVoice(){ try{ const v=speechSynthesis.getVoices(); voiceCount=v.len
 if(hasTTS){ pickVoice(); try{ speechSynthesis.addEventListener("voiceschanged",pickVoice); }catch(e){} setTimeout(pickVoice,800); setTimeout(pickVoice,3000); }
 /* Phrases enregistrées à l'avance (dossier audio/) : elles marchent même sur une tablette sans voix installée. */
 let voixMap={}, curAudio=null;
-try{ fetch("audio/voix.json?v=20261214c").then(r=>r.ok?r.json():{}).then(j=>{voixMap=j||{};}).catch(()=>{}); }catch(e){}
+try{ fetch("audio/voix.json?v=20261215a").then(r=>r.ok?r.json():{}).then(j=>{voixMap=j||{};}).catch(()=>{}); }catch(e){}
 function say(t,force){
   if((!voice&&!force)||!t) return;
   const k=voixMap[t];
@@ -284,9 +284,9 @@ function render(){
     if(s.view==="carn2"){
       const t=teteDeClasse(s.classe)||TETES[0];
       const n=s.cChar.length;
-      body=`${q("Quelles têtes d'animaux pour ton continent ?",`Le char sera une grande planète. Sur chaque continent sortira une tête d'animal. Ton groupe s'occupe de ${t.l} : choisis 2 animaux.`,"🎉")}
+      body=`${q("Quelles têtes d'animaux pour ton continent ?",`Le char sera une grande planète. Sur chaque continent sortira une tête d'animal. Ton groupe s'occupe de ${t.l} : choisis 1 animal.`,"🎉")}
         <div class="planete" aria-hidden="true"><img src="img/carn/planete.webp" alt="">${TETES.map(x=>`<span class="pl-cont pl-${x.id}${x===t?" moi":""}">${esc(x.nom)}${x===t?" ⭐":""}</span>`).join("")}</div>
-        <p class="choix-compte" aria-live="polite">${n===0?"Choisis 2 animaux.":n===1?"Encore 1 animal à choisir.":"Super, tu as choisi tes 2 animaux !"}</p>
+        <p class="choix-compte" aria-live="polite">${n===0?"Choisis 1 animal.":"Super, tu as choisi ton animal !"}</p>
         <div class="grid tags animaux tetes" data-continent="${t.id}">${t.a.map(([id,e,l])=>`<button class="big tag animal" data-cchar="tete-${id}" aria-pressed="${s.cChar.includes("tete-"+id)}"><span class="badge" aria-hidden="true">✓</span><span class="pic icon" aria-hidden="true"><img src="img/carn/tete-${id}.webp" alt=""></span><span class="name">${esc(l)}</span></button>`).join("")}</div>
         <div class="idea"><label for="cCharAutre">✏️ Raconte ton idée pour le char <span class="muted" style="font-weight:400">(facultatif)</span></label><small>Un grand peut l'écrire pour toi.</small>
           <textarea id="cCharAutre" maxlength="120" placeholder="Par exemple : un grand lion qui rugit" style="min-height:80px">${esc(s.cCharAutre)}</textarea></div>`;
@@ -357,7 +357,7 @@ function setupCanvas(){
   cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end); cv.addEventListener("pointerleave",end);
 }
 
-const SPEAK={carn1:"Pour le carnaval, quel animal veux-tu être ? Choisis ton costume parmi les animaux du monde.",carn2:"Quelles têtes d'animaux pour ton continent ? Le char sera une grande planète. Sur chaque continent sortira une tête d'animal. Choisis 2 animaux.",emo:"Comment tu te sens ? Touche l'émotion qui te ressemble.",emo2:"Écris ton prénom. Puis dis-nous si tu veux en parler à un adulte.",accueil:"Bonjour ! Qui es-tu ? Enfants, ou familles ?",classe:"Tu es dans quelle classe ?",hub:"Qu'est-ce que tu veux faire ? Mes envies d'activités, mes émotions, j'améliore le centre, j'aimerais découvrir, ou je m'exprime.",
+const SPEAK={carn1:"Pour le carnaval, quel animal veux-tu être ? Choisis ton costume parmi les animaux du monde.",carn2:"Quelles têtes d'animaux pour ton continent ? Le char sera une grande planète. Sur chaque continent sortira une tête d'animal. Choisis 1 animal.",emo:"Comment tu te sens ? Touche l'émotion qui te ressemble.",emo2:"Écris ton prénom. Puis dis-nous si tu veux en parler à un adulte.",accueil:"Bonjour ! Qui es-tu ? Enfants, ou familles ?",classe:"Tu es dans quelle classe ?",hub:"Qu'est-ce que tu veux faire ? Mes envies d'activités, mes émotions, j'améliore le centre, j'aimerais découvrir, ou je m'exprime.",
   moment:"C'est pour quel moment ?",choix:"Qu'est-ce que tu as envie de faire ? Choisis jusqu'à trois activités.",humeur:"Tu aimes venir au centre ?",
   ameliorer:"Qu'est-ce que tu changerais au centre ?",explorer:"Qu'est-ce que tu aimerais découvrir ?",libre:"Dis ou dessine ce que tu veux !",merci:"Bravo ! C'est bien arrivé chez les animateurs !"};
 function go(view){
@@ -814,18 +814,18 @@ function renderCarnaval(){
   const conts=TETES.map(t=>{const R=L.filter(r=>(r.char_animaux||[]).some(k=>teteById(k)?.t===t)), o={};
     R.forEach(r=>(r.char_animaux||[]).forEach(k=>{if(teteById(k)?.t===t)o[k]=(o[k]||0)+1;}));
     return {t,R,E:Object.entries(o).sort((a,b)=>b[1]-a[1])};});
-  const table=`<div class="tbl"><table><thead><tr><th>Classe</th><th>Enfants</th><th>Continent</th><th>Têtes préférées</th></tr></thead><tbody>${CLASSES.map(c=>{const R=L.filter(r=>r.classe===c.id);if(!R.length)return "";
+  const table=`<div class="tbl"><table><thead><tr><th>Classe</th><th>Enfants</th><th>Continent</th><th>Tête préférée</th></tr></thead><tbody>${CLASSES.map(c=>{const R=L.filter(r=>r.classe===c.id);if(!R.length)return "";
       const o={};R.forEach(r=>(r.char_animaux||[]).forEach(k=>{if(estTete(k))o[k]=(o[k]||0)+1;}));
       const best=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${teteById(k).e} ${esc(teteById(k).l)} (${v})`).join(" · ");
       return `<tr><td><b>${c.id}</b></td><td>${R.length}</td><td>${esc(teteDeClasse(c.id)?.nom||"")}</td><td>${best||"–"}</td></tr>`;}).join("")||`<tr><td colspan="4" class="muted">Pas encore de réponse.</td></tr>`}</tbody></table></div>`;
   const confirm=adm.confirm?`<div class="confirm"><span>Effacer définitivement les <b>${filteredCarnaval().length}</b> réponses affichées ?</span><button class="btn danger" id="doDel">Oui, effacer</button><button class="btn" id="noDel">Annuler</button></div>`
     :`<div><button class="btn danger" id="askDel" ${filteredCarnaval().length?"":"disabled"}>Effacer ces ${filteredCarnaval().length} réponses…</button></div>`;
   return `<div class="panel"><h3>🎭 Carnaval : la planète des animaux</h3>${filters}
-      <p class="muted" style="margin:0 0 10px">Le char est une grande planète ; sur chaque continent sort une tête d'animal. Chaque enfant choisit 2 animaux pour le continent de son groupe.</p>
+      <p class="muted" style="margin:0 0 10px">Le char est une grande planète ; sur chaque continent sort une tête d'animal. Chaque enfant choisit 1 animal pour le continent de son groupe.</p>
       <div class="kpis"><div class="kpi"><b>${n}</b><span>enfants ont répondu</span></div>
         ${conts.map(({t,E})=>`<div class="kpi"><b style="font-size:1.3rem">${E[0]?`${teteById(E[0][0]).e} ${esc(teteById(E[0][0]).l)}`:"–"}</b><span>en tête pour ${esc(t.l)}</span></div>`).join("")}</div></div>
     <div class="panel"><h3>Les têtes d'animaux, continent par continent</h3><div class="cols even">${conts.map(({t,R,E})=>`<div class="char-cont" data-continent="${t.id}"><h4>${esc(t.nom)} <small class="muted">· ${t.classes.join(", ")} · ${R.length} enfant${R.length>1?"s":""}</small></h4>${rankHtml(E,R.length||1,id=>{const c=teteById(id);return {e:c.e,l:c.l};},"#5EB8FF")||`<div class="muted">Pas encore de vote.</div>`}</div>`).join("")}</div>
-      <p class="muted" style="margin:10px 0 0">Le pourcentage = part des enfants du continent qui ont choisi cet animal (2 choix par enfant).</p></div>
+      <p class="muted" style="margin:10px 0 0">Le pourcentage = part des enfants du continent qui ont choisi cet animal. Les réponses envoyées avant le 15 décembre peuvent compter 2 animaux.</p></div>
     <div class="panel"><h3>Par classe</h3>${table}</div>
     <div class="panel"><h3>✏️ Les idées des enfants pour le char</h3>${autres.length?`<div class="pcards">${autres.slice(0,150).map(r=>`<article class="pcard"><div class="meta"><b>${esc(r.classe)}</b> · ${fdate(r.at)}</div><div class="txt">${esc(r.char_autre)}</div></article>`).join("")}</div>`:empty}</div>
     <div class="panel"><h3>Effacer</h3><p class="muted" style="margin:0">Une fois le carnaval passé, exportez les résultats puis effacez-les.</p>${confirm}</div>`;
@@ -950,10 +950,7 @@ document.addEventListener("click",e=>{
   if(t.id==="sendEmo"){ sendEmotion(); return; }
   if(t.id==="sendCarn"){ sendCarnaval(); return; }
   if(d.canimal){ s.cAnimal=s.cAnimal===d.canimal?null:d.canimal; if(s.cAnimal) say(animalById(s.cAnimal).l); render(); if(s.cAnimal==="autre") setTimeout(()=>$("#cAnimalAutre")?.focus(),50); return; }
-  if(d.cchar){ if(s.cChar.includes(d.cchar)) s.cChar=s.cChar.filter(x=>x!==d.cchar);
-    else if(s.cChar.length>=2){ const m="Tu as déjà choisi 2 animaux. Touche un animal choisi pour l'enlever."; toast(m); say(m); return; }
-    else { s.cChar=[...s.cChar,d.cchar]; say(teteById(d.cchar)?.l||""); }
-    render(); return; }
+  if(d.cchar){ s.cChar=s.cChar.includes(d.cchar)?[]:[d.cchar]; if(s.cChar.length) say(teteById(d.cchar)?.l||""); render(); return; }
   if(d.pmoment){s.pmoment=s.pmoment===d.pmoment?null:d.pmoment; if(s.pmoment) say(momentLbl(s.pmoment)); render(); return;}
   if(d.pen){pen=d.pen; render(); return;}
   if(t.id==="clearDraw"){s.dessin=null; render(); return;}
