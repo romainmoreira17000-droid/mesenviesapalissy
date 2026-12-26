@@ -285,7 +285,7 @@ function render(){
       const t=teteDeClasse(s.classe)||TETES[0];
       const n=s.cChar.length;
       body=`${q("Quelles têtes d'animaux pour ton continent ?",`Le char sera une grande planète. Sur chaque continent sortira une tête d'animal. Ton groupe s'occupe de ${t.l} : choisis 1 animal.`,"🎉")}
-        <div class="planete" aria-hidden="true"><img src="img/carn/planete.webp" alt="">${TETES.map(x=>`<span class="pl-cont pl-${x.id}${x===t?" moi":""}">${esc(x.nom)}${x===t?" ⭐":""}</span>`).join("")}</div>
+        ${/* No animal before the choice: showing one would influence the vote. */""}<div class="planete" aria-hidden="true"><img class="pl-globe" src="img/carn/planete-${t.id}.webp" alt="" width="560" height="560">${n?`<img class="pl-tete" src="img/carn/${esc(s.cChar[0])}.webp" alt="">`:""}<span class="pl-cont">${esc(t.nom)} ⭐</span></div>
         <p class="choix-compte" aria-live="polite">${n===0?"Choisis 1 animal.":"Super, tu as choisi ton animal !"}</p>
         <div class="grid tags animaux tetes" data-continent="${t.id}">${t.a.map(([id,e,l])=>`<button class="big tag animal" data-cchar="tete-${id}" aria-pressed="${s.cChar.includes("tete-"+id)}"><span class="badge" aria-hidden="true">✓</span><span class="pic icon" aria-hidden="true"><img src="img/carn/tete-${id}.webp" alt=""></span><span class="name">${esc(l)}</span></button>`).join("")}</div>
         <div class="idea"><label for="cCharAutre">✏️ Raconte ton idée pour le char <span class="muted" style="font-weight:400">(facultatif)</span></label><small>Un grand peut l'écrire pour toi.</small>
